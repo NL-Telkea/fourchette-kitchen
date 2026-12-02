@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { call, sentence } from './api.ts'
 
-export function useData<T>(url: string | null): {
+// everyMs : recharge aussi à intervalle régulier (l'écran cuisine se met à jour sans clic).
+export function useData<T>(url: string | null, everyMs?: number): {
   data: T | null
   error: string | null
   reload: () => Promise<void>
@@ -34,8 +35,12 @@ export function useData<T>(url: string | null): {
     const onFocus = () => void reload()
     onFocus()
     window.addEventListener('focus', onFocus)
-    return () => window.removeEventListener('focus', onFocus)
-  }, [reload])
+    const timer = everyMs === undefined ? undefined : window.setInterval(onFocus, everyMs)
+    return () => {
+      window.removeEventListener('focus', onFocus)
+      window.clearInterval(timer)
+    }
+  }, [reload, everyMs])
 
   return { data, error, reload }
 }
